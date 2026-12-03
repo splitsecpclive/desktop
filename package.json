@@ -1,0 +1,9 @@
+{
+  "name": "splitsecpclive-desktop",
+  "private": true,
+  "description": "Local commit-message checks for the tray app",
+  "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0"
+  }
+}

@@ -22,6 +22,19 @@ The packet, crypto and relay code comes from
 [`splitsecpclive-protocol`](https://github.com/splitsecpclive/server/tree/main/protocol),
 pinned by a git tag in `Cargo.toml`.
 
+## Committing
+
+Conventional commit messages decide the version and changelog. After cloning,
+once:
+
+```sh
+npm ci
+./scripts/install-hooks.sh
+```
+
+The `commit-msg` hook runs commitlint on every message; CI checks it too. Write
+`commit-msg: ...` to skip the hook for one commit (CI still checks it).
+
 ## Releases
 
 Conventional commit messages decide the version. On `main`, release-please keeps

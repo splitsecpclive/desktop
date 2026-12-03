@@ -1,0 +1,8 @@
+#!/bin/sh
+# Conventional commit messages decide the tray app's versions and releases.
+# Git runs this from the repository root; see scripts/install-hooks.sh.
+if [ ! -f node_modules/@commitlint/cli/cli.js ]; then
+    echo "commit-msg: run 'npm ci' in the repository root first" >&2
+    exit 1
+fi
+exec node node_modules/@commitlint/cli/cli.js --edit "$1"
