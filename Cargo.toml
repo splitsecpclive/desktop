@@ -3,6 +3,7 @@ name = "splitsecpclive-desktop"
 version = "0.3.0"
 edition = "2021"
 description = "Tray app that connects Split/Second to splitsecpclive"
+license = "MIT"
 
 # Its own workspace: the tray libraries stay out of the game server.
 [workspace]
