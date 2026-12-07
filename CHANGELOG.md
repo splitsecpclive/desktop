@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/splitsecpclive/desktop/compare/v0.3.0...v0.4.0) (2026-12-07)
+
+
+### Features
+
+* switch to a new server when the settings file is saved ([eee3b28](https://github.com/splitsecpclive/desktop/commit/eee3b286f0afa4bea0b0d56242dd5d873778c3f9))
+
 ## [0.3.0](https://github.com/splitsecpclive/desktop/compare/v0.2.0...v0.3.0) (2026-12-03)
 
 
@@ -45,4 +52,3 @@
 
 * keep players connected when their address changes ([c0a51b5](https://github.com/splitsecpclive/desktop/commit/c0a51b53e9c2c3f5829227e7fb6ad52089e33be5))
 * let blocks affect only friends and invitations ([2506ef9](https://github.com/splitsecpclive/desktop/commit/2506ef9d3e928051932aac03b75993de33171cae))
-
