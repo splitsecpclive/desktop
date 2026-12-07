@@ -3,12 +3,17 @@
 use std::fs::{self, File};
 use std::io::{self, Write};
 use std::path::PathBuf;
+use std::sync::mpsc::{self, Receiver};
+
+use notify::{Event, RecommendedWatcher, RecursiveMode, Watcher};
 
 const DEFAULT_SERVER: &str = "splitsecpclive.went.tf:31120";
 
-const TEMPLATE: &str = "# splitsecpclive: restart the app after editing.
+const TEMPLATE: &str = "# splitsecpclive: changes apply when the file is saved.
 # server = splitsecpclive.went.tf:31120
 ";
+
+const FILE_NAME: &str = "settings";
 
 pub fn directory() -> io::Result<PathBuf> {
     let base = if cfg!(windows) {
@@ -27,7 +32,33 @@ pub fn directory() -> io::Result<PathBuf> {
 }
 
 pub fn path() -> io::Result<PathBuf> {
-    Ok(directory()?.join("settings"))
+    Ok(directory()?.join(FILE_NAME))
+}
+
+/// Sends `()` whenever the settings file may have changed. The folder is
+/// watched, not the file: editors often save by replacing it. The watcher
+/// lives as long as the returned value.
+pub fn watch() -> io::Result<(RecommendedWatcher, Receiver<()>)> {
+    let (changed, changes) = mpsc::channel();
+    let mut watcher = notify::recommended_watcher(move |event: notify::Result<Event>| {
+        let ours = match event {
+            // The log, pid and lock files live in the same folder.
+            Ok(event) => event
+                .paths
+                .iter()
+                .any(|path| path.file_name() == Some(FILE_NAME.as_ref())),
+            // Missed events: look again to be safe.
+            Err(_) => true,
+        };
+        if ours {
+            let _ = changed.send(());
+        }
+    })
+    .map_err(io::Error::other)?;
+    watcher
+        .watch(&directory()?, RecursiveMode::NonRecursive)
+        .map_err(io::Error::other)?;
+    Ok((watcher, changes))
 }
 
 pub fn log_path() -> io::Result<PathBuf> {

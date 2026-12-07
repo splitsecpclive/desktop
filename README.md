@@ -8,7 +8,8 @@ The first start copies the app into your user folders, adds menu entries and
 starts it with your computer; the tray menu can switch that off and quit.
 `--stop` and `--uninstall` do what they say (for desktops without a tray).
 Another server can be set in the settings file (`~/.config/splitsecpclive/settings`,
-`%APPDATA%\splitsecpclive\settings` on Windows).
+`%APPDATA%\splitsecpclive\settings` on Windows). The app switches to it as soon
+as the file is saved; a game signed in at the time has to sign in again.
 
 ## Building
 
