@@ -3,7 +3,7 @@ name: Check commit messages
 # Conventional commits decide the tray app's version numbers and changelog.
 on:
   push:
-    branches: [ main ]
+    branches: [main]
   pull_request:
 
 permissions:
