@@ -4,6 +4,11 @@
   "description": "Local commit-message checks for the tray app",
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",
-    "@commitlint/config-conventional": "^21.3.0"
+    "@commitlint/config-conventional": "^21.3.0",
+    "prettier": "3.10.2"
+  },
+  "scripts": {
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   }
 }
