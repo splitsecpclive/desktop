@@ -1,0 +1,3 @@
+# Formatting-only commits, hidden from blame.
+# Use: git config blame.ignoreRevsFile .git-blame-ignore-revs (GitHub reads this file itself).
+9158f3282ef38d477fc01f2a36652d482077b07f
