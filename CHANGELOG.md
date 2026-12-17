@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/splitsecpclive/desktop/compare/v0.4.0...v0.5.0) (2026-12-17)
+
+
+### Features
+
+* list the Back on Air and Revised servers in the default settings ([f5d5efb](https://github.com/splitsecpclive/desktop/commit/f5d5efb03fed8c0641af11608d7f45f7108449da))
+
 ## [0.4.0](https://github.com/splitsecpclive/desktop/compare/v0.3.0...v0.4.0) (2026-12-07)
 
 
