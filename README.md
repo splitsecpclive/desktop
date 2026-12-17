@@ -10,6 +10,10 @@ starts it with your computer; the tray menu can switch that off and quit.
 Another server can be set in the settings file (`~/.config/splitsecpclive/settings`,
 `%APPDATA%\splitsecpclive\settings` on Windows). The app switches to it as soon
 as the file is saved; a game signed in at the time has to sign in again.
+The file starts with the default server and commented-out lines for the other servers
+that speak the same protocol (Back on Air at `vps4954.rackhostvps.com:31120`, Revised at
+`live.splitsecond.dev:31120`): take the `#` off one of them to switch. The file is only
+written on the first run, so an existing one keeps its contents.
 
 ## Building
 

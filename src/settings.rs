@@ -11,6 +11,15 @@ const DEFAULT_SERVER: &str = "splitsecpc.live:31120";
 
 const TEMPLATE: &str = "# splitsecpclive: changes apply when the file is saved.
 # server = splitsecpc.live:31120
+#
+# Other servers: take the # off the front of one line and leave the rest.
+# The port is optional (31120 when left out).
+#
+# Back on Air:
+# server = vps4954.rackhostvps.com:31120
+#
+# Revised:
+# server = live.splitsecond.dev:31120
 ";
 
 const FILE_NAME: &str = "settings";
@@ -136,6 +145,18 @@ mod tests {
     #[test]
     fn reads_the_server_line() {
         assert_eq!(parse(TEMPLATE), None);
+        // Every example in the template works once its # is taken off.
+        let examples: Vec<_> = TEMPLATE
+            .lines()
+            .filter_map(|line| line.strip_prefix("# server = "))
+            .collect();
+        assert_eq!(examples.len(), 3);
+        for example in examples {
+            assert_eq!(
+                parse(&format!("server = {example}")).as_deref(),
+                Some(example)
+            );
+        }
         assert_eq!(
             parse("server = a.example\n").as_deref(),
             Some("a.example:31120")
