@@ -7,10 +7,10 @@ use std::sync::mpsc::{self, Receiver};
 
 use notify::{Event, RecommendedWatcher, RecursiveMode, Watcher};
 
-const DEFAULT_SERVER: &str = "splitsecpclive.went.tf:31120";
+const DEFAULT_SERVER: &str = "splitsecpc.live:31120";
 
 const TEMPLATE: &str = "# splitsecpclive: changes apply when the file is saved.
-# server = splitsecpclive.went.tf:31120
+# server = splitsecpc.live:31120
 ";
 
 const FILE_NAME: &str = "settings";

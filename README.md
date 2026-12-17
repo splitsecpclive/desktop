@@ -1,7 +1,7 @@
 # splitsecpclive-desktop
 
 The player's side of [splitsecpclive](https://github.com/splitsecpclive/server):
-a tray app that runs the relay to `splitsecpclive.went.tf`, so an unmodified
+a tray app that runs the relay to `splitsecpc.live`, so an unmodified
 Split/Second goes online there.
 
 The first start copies the app into your user folders, adds menu entries and
