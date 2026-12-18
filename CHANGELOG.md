@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.1](https://github.com/splitsecpclive/desktop/compare/v0.6.0...v0.6.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* move settings files to the server's new domain ([3423579](https://github.com/splitsecpclive/desktop/commit/342357920dd1786cf662615bcadb3c88fe9b3110))
+
 ## [0.6.0](https://github.com/splitsecpclive/desktop/compare/v0.5.0...v0.6.0) (2026-12-18)
 
 
