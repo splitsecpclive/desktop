@@ -1,6 +1,6 @@
 [package]
 name = "splitsecpclive-desktop"
-version = "0.5.0"
+version = "0.6.0"
 edition = "2021"
 description = "Tray app that connects Split/Second to splitsecpclive"
 license = "MIT"
