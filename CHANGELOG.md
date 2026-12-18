@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0](https://github.com/splitsecpclive/desktop/compare/v0.5.0...v0.6.0) (2026-12-18)
+
+
+### Features
+
+* package the app for Arch Linux ([8e7065b](https://github.com/splitsecpclive/desktop/commit/8e7065b2cf7ae5583abe1a46adb5c89ae5a8f02c))
+
 ## [0.5.0](https://github.com/splitsecpclive/desktop/compare/v0.4.0...v0.5.0) (2026-12-17)
 
 
