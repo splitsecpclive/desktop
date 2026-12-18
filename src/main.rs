@@ -182,6 +182,9 @@ fn run() -> io::Result<()> {
             log_error!("Installing failed: {error}");
         }
     }
+    if let Err(error) = settings::update_domain() {
+        log_warn!("Updating the server's domain failed: {error}");
+    }
     let server = settings::server()?;
     log_info!("Starting; server {server}");
     let status: Status = Arc::new(Mutex::new(format!("connecting to {server}")));

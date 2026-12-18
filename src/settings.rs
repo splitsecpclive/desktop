@@ -22,6 +22,9 @@ const TEMPLATE: &str = "# splitsecpclive: changes apply when the file is saved.
 # server = live.splitsecond.dev:31120
 ";
 
+/// The domain the server had before; it was replaced by `DEFAULT_SERVER`'s.
+const OLD_DOMAIN: &str = "splitsecpclive.went.tf";
+
 const FILE_NAME: &str = "settings";
 
 pub fn directory() -> io::Result<PathBuf> {
@@ -91,6 +94,24 @@ fn parse(text: &str) -> Option<String> {
     }
 }
 
+fn moved(text: &str) -> String {
+    text.replace(OLD_DOMAIN, "splitsecpc.live")
+}
+
+/// Puts the new domain in a settings file that still names the old one.
+pub fn update_domain() -> io::Result<()> {
+    let path = path()?;
+    if !path.exists() {
+        return Ok(());
+    }
+    let text = fs::read_to_string(&path)?;
+    let updated = moved(&text);
+    if updated != text {
+        fs::write(&path, updated)?;
+    }
+    Ok(())
+}
+
 pub fn server() -> io::Result<String> {
     let path = path()?;
     if !path.exists() {
@@ -141,6 +162,15 @@ pub fn stop_running() -> io::Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn replaces_the_old_domain() {
+        assert_eq!(
+            moved("server = splitsecpclive.went.tf:5\n# other\n"),
+            "server = splitsecpc.live:5\n# other\n"
+        );
+        assert_eq!(moved(TEMPLATE), TEMPLATE);
+    }
 
     #[test]
     fn reads_the_server_line() {
