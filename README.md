@@ -15,6 +15,20 @@ that speak the same protocol (Back on Air at `vps4954.rackhostvps.com:31120`, Re
 `live.splitsecond.dev:31120`): take the `#` off one of them to switch. The file is only
 written on the first run, so an existing one keeps its contents.
 
+## Arch Linux
+
+The app is in the `wentthefox` repository
+([setup](https://github.com/WentTheFox/pacman-repo#use-it)):
+
+```sh
+sudo pacman -Sy splitsecpclive
+splitsecpclive
+```
+
+The first start switches on start at login. A packaged install is updated by
+pacman and does not copy itself into your folders; it removes a copy installed
+that way before.
+
 ## Building
 
 ```sh

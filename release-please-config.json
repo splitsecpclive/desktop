@@ -8,6 +8,7 @@
       "bump-minor-pre-major": true,
       "initial-version": "0.3.0",
       "extra-files": [
+        "packaging/arch/PKGBUILD",
         {
           "type": "toml",
           "path": "Cargo.toml",

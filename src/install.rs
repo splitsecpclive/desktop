@@ -13,8 +13,21 @@ fn home(variable: &str) -> io::Result<PathBuf> {
         .ok_or_else(|| io::Error::other(format!("{variable} is not set")))
 }
 
+/// Where a system package (packaging/arch) puts the program.
+const PACKAGED: &str = "/usr/bin/splitsecpclive";
+
+/// Whether this copy belongs to the package manager, which then updates it and
+/// provides the menu entry and icon.
+fn is_packaged() -> bool {
+    cfg!(unix)
+        && std::env::current_exe().is_ok_and(|exe| exe.parent() == Path::new(PACKAGED).parent())
+}
+
 /// Where the installed copy lives.
 fn program() -> io::Result<PathBuf> {
+    if is_packaged() {
+        return Ok(PACKAGED.into());
+    }
     Ok(if cfg!(windows) {
         home("LOCALAPPDATA")?.join(NAME).join("splitsecpclive.exe")
     } else {
@@ -92,6 +105,9 @@ pub fn set_start_at_login(on: bool) -> io::Result<()> {
 
 #[cfg(unix)]
 pub fn install() -> io::Result<()> {
+    if is_packaged() {
+        return set_start_at_login(true);
+    }
     let program = copy_program()?;
     write(&icon_file()?, include_str!("../assets/icon.svg"))?;
     write(&menu_entry()?, &desktop_entry(&program))?;
@@ -113,7 +129,32 @@ pub fn uninstall() -> io::Result<()> {
     remove(&login_entry()?)?;
     remove(&menu_entry()?)?;
     remove(&icon_file()?)?;
+    if is_packaged() {
+        return Ok(());
+    }
     remove(&program()?)
+}
+
+/// Removes what an earlier copy in the user's folders left behind: its menu
+/// entry would hide the package's, and its start at login would run it instead.
+#[cfg(unix)]
+pub fn replace_user_copy() -> io::Result<()> {
+    let copy = home("HOME")?.join(".local/share/splitsecpclive/splitsecpclive");
+    if !is_packaged() || !copy.exists() {
+        return Ok(());
+    }
+    remove(&menu_entry()?)?;
+    remove(&icon_file()?)?;
+    if starts_at_login() {
+        set_start_at_login(true)?;
+    }
+    remove(&copy.with_extension("old"))?;
+    remove(&copy)
+}
+
+#[cfg(windows)]
+pub fn replace_user_copy() -> io::Result<()> {
+    Ok(())
 }
 
 #[cfg(windows)]

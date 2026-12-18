@@ -165,12 +165,17 @@ fn follow_settings(mut server: String, status: Status) {
 }
 
 fn run() -> io::Result<()> {
+    // Before the check for another instance: that one may be the old copy.
+    let replaced = install::replace_user_copy();
     // Held for as long as the app runs, so that there is only one.
     let Some(_only) = settings::only_instance()? else {
         return Ok(());
     };
     settings::record_pid()?;
     logging::set_up(logging::Level::Info, Some(settings::log_file()?));
+    if let Err(error) = replaced {
+        log_warn!("Removing the earlier copy failed: {error}");
+    }
     // The first start puts the app where it can be found again.
     if settings::is_first_run() {
         if let Err(error) = install::install() {
