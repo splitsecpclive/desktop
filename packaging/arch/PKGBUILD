@@ -4,34 +4,42 @@ pkgname=splitsecpclive
 pkgver=0.6.1 # x-release-please-version
 pkgrel=1
 pkgdesc='Tray app that connects Split/Second to splitsecpclive'
-arch=('x86_64')
+arch=('x86_64' 'aarch64')
 url='https://github.com/splitsecpclive/desktop'
 license=('MIT')
 depends=('gcc-libs' 'glibc')
-makedepends=('cargo' 'git')
+# pacman-repo builds the aarch64 package on an x86_64 machine
+makedepends=('cargo' 'git' 'aarch64-linux-gnu-gcc' 'rust-aarch64-gnu')
 optdepends=('xdg-utils: opening the settings and log from the tray menu')
-options=('!debug' '!lto')
+# cargo strips the binary: makepkg's strip cannot handle a cross-built one
+options=('!strip' '!debug' '!lto')
 source=("$pkgname::git+$url.git#tag=v$pkgver")
 sha256sums=('SKIP')
 
+_target="$CARCH-unknown-linux-gnu"
+export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc
+export CARGO_PROFILE_RELEASE_STRIP=true
+
 prepare() {
   cd "$pkgname"
-  cargo fetch --locked --target "$CARCH-unknown-linux-gnu"
+  cargo fetch --locked --target "$_target"
 }
 
 build() {
   cd "$pkgname"
-  cargo build --frozen --release
+  cargo build --frozen --release --target "$_target"
 }
 
 check() {
   cd "$pkgname"
-  cargo test --frozen --release
+  # a cross-built binary cannot run here
+  [ "$CARCH" = "$(uname -m)" ] || return 0
+  cargo test --frozen --release --target "$_target"
 }
 
 package() {
   cd "$pkgname"
-  install -Dm755 target/release/splitsecpclive-desktop "$pkgdir/usr/bin/splitsecpclive"
+  install -Dm755 "target/$_target/release/splitsecpclive-desktop" "$pkgdir/usr/bin/splitsecpclive"
   install -Dm644 assets/icon.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/splitsecpclive.svg"
   install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
   install -Dm644 /dev/stdin "$pkgdir/usr/share/applications/splitsecpclive.desktop" <<'DESKTOP'
