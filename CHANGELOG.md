@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.0](https://github.com/splitsecpclive/desktop/compare/v0.6.1...v0.7.0) (2026-12-20)
+
+
+### Features
+
+* add a Windows installer and publish to winget ([6e1609e](https://github.com/splitsecpclive/desktop/commit/6e1609e2e44f86293a0a9653ddfaed4ad7abe7ed))
+
 ## [0.6.1](https://github.com/splitsecpclive/desktop/compare/v0.6.0...v0.6.1) (2026-12-18)
 
 
