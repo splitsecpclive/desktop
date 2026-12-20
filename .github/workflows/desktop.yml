@@ -97,6 +97,17 @@ jobs:
           & $iscc /Q "/DAppVersion=$version" "/DBinDir=dist" $script
           if ($LASTEXITCODE -ne 0) { throw "ISCC failed ($LASTEXITCODE)" }
 
+      - name: Verify Windows installer
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $version = (cargo metadata --no-deps --format-version 1 | ConvertFrom-Json).packages[0].version
+          .\packaging\windows\verify-installer.ps1 `
+            -Installer "dist/splitsecpclive-$version-windows-x86_64-setup.exe" `
+            -Version $version `
+            -StandaloneExe "dist/splitsecpclive-windows-x86_64.exe"
+
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: splitsecpclive-${{ matrix.name }}
