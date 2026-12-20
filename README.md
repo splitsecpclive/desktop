@@ -29,6 +29,19 @@ The first start switches on start at login. A packaged install is updated by
 pacman and does not copy itself into your folders; it removes a copy installed
 that way before.
 
+## Installing on Windows
+
+The `splitsecpclive-windows-x86_64.exe` release asset can be run on its own (the
+first start copies it into `%LOCALAPPDATA%\splitsecpclive` and adds the
+shortcuts and the start-with-Windows entry), or install it through winget:
+
+```powershell
+winget install SplitSecPCLive.Desktop
+```
+
+`splitsecpclive.exe --stop` stops a running copy, and `--uninstall` removes the
+shortcuts and the start-with-Windows entry.
+
 ## Building
 
 ```sh

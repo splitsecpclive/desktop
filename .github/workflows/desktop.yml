@@ -74,6 +74,29 @@ jobs:
             rm dist/splitsecpclive
           fi
 
+      - name: Build Windows installer
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $version = (cargo metadata --no-deps --format-version 1 | ConvertFrom-Json).packages[0].version
+          $url = 'https://github.com/jrsoftware/issrc/releases/download/is-6_7_3/innosetup-6.7.3.exe'
+          $sha = '9C73C3BAE7ED48D44112A0F48E66742C00090BDB5BEF71D9D3C056C66E97B732'
+          $setup = Join-Path $env:RUNNER_TEMP 'innosetup-6.7.3.exe'
+          Invoke-WebRequest -Uri $url -OutFile $setup
+          if ((Get-FileHash $setup -Algorithm SHA256).Hash -ne $sha) { throw 'Inno Setup hash mismatch' }
+          $p = Start-Process -FilePath $setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "Inno Setup installation failed: $($p.ExitCode)" }
+          $iscc = @(
+            "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
+            "$env:ProgramFiles\Inno Setup 6\ISCC.exe",
+            "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe"
+          ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $iscc) { throw 'ISCC.exe not found after installing Inno Setup' }
+          $script = (Resolve-Path 'packaging/windows/splitsecpclive.iss').Path
+          & $iscc /Q "/DAppVersion=$version" "/DBinDir=dist" $script
+          if ($LASTEXITCODE -ne 0) { throw "ISCC failed ($LASTEXITCODE)" }
+
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: splitsecpclive-${{ matrix.name }}
@@ -86,3 +109,33 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ needs.release.outputs.tag }}
         run: gh release upload "$TAG" dist/*
+
+  # Update the winget manifest in microsoft/winget-pkgs (SplitSecPCLive.Desktop).
+  # WINGET_TOKEN: a classic PAT with the "public_repo" scope (wingetcreate does
+  # not support fine-grained tokens). Without it the release is still published.
+  winget:
+    name: Update winget package
+    needs: [release, build]
+    if: ${{ !cancelled() && needs.release.outputs.created == 'true' && needs.build.result == 'success' }}
+    runs-on: windows-latest
+    timeout-minutes: 15
+    permissions: {}
+    steps:
+      - name: Update the winget manifest
+        shell: pwsh
+        env:
+          WINGET_CREATE_GITHUB_TOKEN: ${{ secrets.WINGET_TOKEN }}
+          TAG: ${{ needs.release.outputs.tag }}
+        run: |
+          if (-not $env:WINGET_CREATE_GITHUB_TOKEN) {
+            Write-Output '::notice::WINGET_TOKEN is not set: skipping the winget update'
+            exit 0
+          }
+          $version = $env:TAG -replace '^v', ''
+          $url = "https://github.com/${{ github.repository }}/releases/download/$env:TAG/splitsecpclive-$version-windows-x86_64-setup.exe|x64"
+          curl.exe -fsSLJO https://aka.ms/wingetcreate/latest
+          .\wingetcreate.exe update SplitSecPCLive.Desktop `
+            --version $version `
+            --release-notes-url "https://github.com/${{ github.repository }}/releases/tag/$env:TAG" `
+            --urls $url `
+            --submit
